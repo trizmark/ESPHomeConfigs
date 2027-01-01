@@ -1,0 +1,36 @@
+esphome:
+  name: gdoor
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: "VsdmnwAQHluB9Sl6lIIsWObq+H0QFxc3aho+tOcIP3s="
+
+ota:
+  - platform: esphome
+
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Gdoor Fallback Hotspot"
+    password: !secret fallback_ap_password
+
+captive_portal:
+    
+switch:
+  - platform: gpio
+    pin: GPIO16
+    name: Relay1
+    id: relay1

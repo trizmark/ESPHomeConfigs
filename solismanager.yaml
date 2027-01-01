@@ -2,24 +2,30 @@ esphome:
   name: "solismanager"
   comment: "Solis inverter monitor"
 
-esp8266:
-  board: d1_mini
+esp32:
+  board: nodemcu-32s
+  framework:
+    type: esp-idf
 
-# Diseble logging as we use the serial port for RS485
+# Disable logging as we use the serial port for RS485
 logger:
-  baud_rate: 0
-  level: NONE
+  baud_rate: 115200
+  level: DEBUG
 
 # Enable Home Assistant API
 api:
-  password: ""
+  encryption:
+    key: "gexEoqmbL9ZHBu1pa5LoHndKGGty5jgXsj2wiGJQThk="
 
 ota:
-  password: ""
+  - platform: esphome
+
+safe_mode:
+  disabled: true
 
 wifi:
   ssid: !secret wifi_ssid
-  password: !secret wifi_passwords
+  password: !secret wifi_password
 
   # Enable fallback hotspot (captive portal) in case wifi connection fails
   ap:
@@ -36,13 +42,15 @@ mqtt:
     
 uart:
   id: mod_bus
-  tx_pin: GPIO1
-  rx_pin: GPIO3
+#  tx_pin: GPIO1
+#  rx_pin: GPIO3
+  tx_pin: GPIO17
+  rx_pin: GPIO16
   baud_rate: 9600
   stop_bits: 1
 
 modbus:
-  flow_control_pin: GPIO5
+  #flow_control_pin: GPIO5
   uart_id: mod_bus
   id: mod_bus_solis
 
@@ -61,6 +69,8 @@ sensor:
     id: solis_active_power
     name: "Active power"
     address: 3004
+    device_class: power
+    state_class: measurement
     unit_of_measurement: "W"
     register_type: read
     value_type: U_DWORD
@@ -85,6 +95,8 @@ sensor:
     id: solis_energy_today
     name: "Energy today"
     address: 3014
+    device_class: energy
+    state_class: total_increasing
     unit_of_measurement: "kWh"
     register_type: read
     value_type: U_WORD
