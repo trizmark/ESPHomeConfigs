@@ -1,0 +1,116 @@
+esphome:
+  name: ceiling-speakers
+  friendly_name: "Ceiling Speakers"
+  on_boot:
+    priority: -100
+    then:
+      # Let's make sure that the speaker position is known, so we execute the close command on boot.
+      - lambda: |-
+          id(speaker_position).publish_state("Closing");
+          // closing seqquence:
+          // 1. set the trigger pin low
+          // 2. set the power pin high
+          // 3. wait 10 second
+          // 4. set the power pin low
+
+          id(speaker_trigger).turn_off();
+          id(speaker_power).turn_on();
+      - delay: 10s
+      - lambda: |-
+          id(speaker_power).turn_off();
+
+          id(speaker_position).publish_state("Closed");
+
+esp8266:
+  board: d1_mini
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: "BuhefUxwA+heYKhGEbISREhFLoU50UmVwYaDPQDQpVc="
+
+ota:
+  - platform: esphome
+
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Ceiling-Speakers"
+    password: !secret fallback_ap_password
+
+captive_portal:
+
+switch:
+  - platform: gpio
+    pin: GPIO5
+    name: "Speaker Power"
+    id: speaker_power
+    disabled_by_default: true
+
+  - platform: gpio
+    pin: GPIO4
+    name: "Speaker Trigger"
+    id: speaker_trigger
+    disabled_by_default: true
+
+button:
+  - platform: template
+    name: Open
+    id: speaker_open_button
+    icon: "mdi:arrow-expand-vertical"
+    on_press:
+      - lambda: |-
+          id(speaker_position).publish_state("Opening");
+
+          // opening seqquence:
+          // 1. set the trigger pin high
+          // 2. set the power pin high
+          // 3. wait 6 second (they open quicker than they close)
+          // 4. set the power pin low
+          // 5. set the trigger pin low
+
+          id(speaker_trigger).turn_on();
+          id(speaker_power).turn_on();
+      - delay: 6s
+      - lambda: |-
+          id(speaker_power).turn_off();
+          id(speaker_trigger).turn_off();
+
+          id(speaker_position).publish_state("Open");
+
+  - platform: template
+    name: Close
+    id: speaker_close_button
+    icon: "mdi:arrow-collapse-vertical"
+    on_press:
+      - lambda: |-
+          id(speaker_position).publish_state("Closing");
+          // closing seqquence:
+          // 1. set the trigger pin low
+          // 2. set the power pin high
+          // 3. wait 10 second
+          // 4. set the power pin low
+
+          id(speaker_trigger).turn_off();
+          id(speaker_power).turn_on();
+      - delay: 10s
+      - lambda: |-
+          id(speaker_power).turn_off();
+
+          id(speaker_position).publish_state("Closed");
+
+text_sensor:
+  - platform: template
+    name: "Speaker position"
+    id: speaker_position
+    update_interval: never
+    icon: "mdi:soundbar"
+    lambda: |-
+      return {};
